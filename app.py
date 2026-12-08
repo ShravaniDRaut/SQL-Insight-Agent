@@ -141,7 +141,7 @@ def inject_theme_css(theme: str) -> None:
             background-color: {bg} !important;
         }}
         .block-container {{
-            padding-top: 1.5rem !important;
+            padding-top: 3.5rem !important;
             padding-bottom: 2.5rem !important;
             max-width: 1380px;
         }}
@@ -168,24 +168,41 @@ def inject_theme_css(theme: str) -> None:
             color: {text_muted} !important;
         }}
 
-        /* Inputs, textareas, selectboxes, expanders */
+        /* Inputs, textareas, selectboxes, expanders, inline code */
         input, textarea, [data-baseweb="select"] > div {{
             background-color: {input_bg} !important;
             color: {text_primary} !important;
             border-color: {card_border} !important;
         }}
+        [data-testid="stChatInput"],
+        [data-testid="stChatInput"] > div,
+        [data-testid="stChatInput"] > div > div {{
+            background-color: {input_bg} !important;
+            border-color: {card_border} !important;
+            color: {text_primary} !important;
+        }}
         [data-testid="stChatInput"] textarea {{
             background-color: {input_bg} !important;
             color: {text_primary} !important;
         }}
-        [data-testid="stExpander"] {{
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details,
+        [data-testid="stExpander"] details summary {{
             background-color: {card_bg} !important;
-            border: 1px solid {card_border} !important;
+            color: {text_primary} !important;
+            border-color: {card_border} !important;
             border-radius: 12px !important;
         }}
-        [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] summary p {{
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary svg {{
             color: {text_primary} !important;
+            fill: {text_primary} !important;
+        }}
+        code {{
+            background-color: {badge_bg} !important;
+            color: {badge_text} !important;
+            padding: 0.12rem 0.4rem !important;
+            border-radius: 6px !important;
         }}
 
         /* Secondary buttons */
@@ -693,25 +710,28 @@ def render_overview_dashboard(
         if top_cat is not None:
             cat_share = (float(top_cat["total_revenue"]) / kpis["total_revenue"]) * 100.0 if kpis["total_revenue"] else 0.0
             bullets.append(
-                f"**Leading Category:** `{top_cat['category']}` generated **{format_currency(top_cat['total_revenue'])}** "
+                f"<strong>Leading Category:</strong> <code>{top_cat['category']}</code> generated "
+                f"<strong>{format_currency(top_cat['total_revenue'])}</strong> "
                 f"({cat_share:.1f}% of total revenue across {format_number(top_cat['order_count'])} orders)."
             )
         if top_city is not None:
             bullets.append(
-                f"**Top Market:** `{top_city['city']}` leads with **{format_currency(top_city['total_revenue'])}** "
+                f"<strong>Top Market:</strong> <code>{top_city['city']}</code> leads with "
+                f"<strong>{format_currency(top_city['total_revenue'])}</strong> "
                 f"({format_number(top_city['order_count'])} orders, AOV {format_currency(top_city['avg_order_value'])})."
             )
         if top_prod is not None:
             bullets.append(
-                f"**Best-Selling Product:** `{top_prod['product_name']}` brought in **{format_currency(top_prod['total_revenue'])}** "
+                f"<strong>Best-Selling Product:</strong> <code>{top_prod['product_name']}</code> brought in "
+                f"<strong>{format_currency(top_prod['total_revenue'])}</strong> "
                 f"({format_number(top_prod['units_sold'])} units sold)."
             )
         if anomalies:
             top_anom = max(anomalies, key=lambda a: abs(a["z_score"]))
             bullets.append(
-                f"**Unusual Sales Pattern Detected:** `{top_anom['month']}` showed a significant revenue **{top_anom['direction']}** "
-                f"of **{format_currency(top_anom['revenue'])}** across {format_number(top_anom['orders'])} orders "
-                f"(z-score: {top_anom['z_score']:+.2f})."
+                f"<strong>Unusual Sales Pattern Detected:</strong> <code>{top_anom['month']}</code> showed a significant revenue "
+                f"<strong>{top_anom['direction']}</strong> of <strong>{format_currency(top_anom['revenue'])}</strong> "
+                f"across {format_number(top_anom['orders'])} orders (z-score: {top_anom['z_score']:+.2f})."
             )
 
         st.markdown(
